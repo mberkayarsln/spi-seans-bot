@@ -2,19 +2,28 @@ import re
 import sys
 import time
 import requests
+import os
 from datetime import datetime
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ============================================================
 # AYARLAR - burayi doldur
 # ============================================================
 
-TC = ""
-SIFRE = ""
+TC = os.getenv("TC")
+SIFRE = os.getenv("SIFRE")
 
 # Telegram (BotFather'dan token, getUpdates'ten chat_id)
-TELEGRAM_TOKEN = ""
-TELEGRAM_CHAT_ID = ""
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+
+if not all([TC, SIFRE, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID]):
+    print("HATA: TC, SIFRE, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID "
+          ".env dosyasinda tanimli olmali.")
+    sys.exit(1)
 
 # Brans ve tesis GUID'leri (HTML'deki <option value=...> degerleri)
 BRANS_ID = "59b7bd71-1aab-4751-8248-7af4a7790f8c"   # TENIS
@@ -63,10 +72,6 @@ def log(msg):
 
 
 def telegram_gonder(mesaj):
-    if "BURAYA" in TELEGRAM_TOKEN or "BURAYA" in TELEGRAM_CHAT_ID:
-        log("!! Telegram token/chat_id ayarlanmamis, mesaj atlanacak.")
-        log("   Mesaj icerigi:\n" + mesaj)
-        return
     try:
         r = requests.post(
             f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
